@@ -25,6 +25,32 @@ export function readEnumParam<T extends string>(
   return (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
 }
 
+export function readQueryString(
+  searchParams: { get: (key: string) => string | null },
+  key: string,
+  fallback = ""
+): string {
+  return searchParams.get(key) ?? fallback;
+}
+
+export function readQueryBool(
+  searchParams: { get: (key: string) => string | null },
+  key: string
+): boolean {
+  const value = searchParams.get(key);
+  return value === "1" || value === "true";
+}
+
+export function readQueryEnum<T extends string>(
+  searchParams: { get: (key: string) => string | null },
+  key: string,
+  allowed: readonly T[],
+  fallback: T
+): T {
+  const value = searchParams.get(key) ?? "";
+  return (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
+}
+
 export function buildSearchQuery(
   updates: Record<string, string | boolean | undefined | null>,
   current?: URLSearchParams

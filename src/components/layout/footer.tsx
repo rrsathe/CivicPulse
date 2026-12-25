@@ -1,6 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { withBasePath } from "@/lib/base-path";
 
 export function Footer() {
   return (
@@ -9,7 +10,7 @@ export function Footer() {
         <div className="flex items-start gap-4 max-w-xl">
           <span className="inline-flex h-11 w-11 items-center justify-center rounded-full overflow-hidden border border-[#cacaca]/80 bg-[#fff0ed] shrink-0 mt-0.5">
             <Image
-              src="/logo.webp"
+              src={withBasePath("/logo.webp")}
               alt="CivicPulse PMC · PCMC Emblem"
               width={48}
               height={48}

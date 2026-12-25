@@ -13,7 +13,12 @@ import {
   MUNICIPALITY_CHART_COLORS,
   PROJECT_STATUS_CHART_COLORS,
 } from "@/lib/theme";
-import { buildSearchQuery } from "@/lib/url-params";
+import {
+  buildSearchQuery,
+  readQueryBool,
+  readQueryEnum,
+  readQueryString,
+} from "@/lib/url-params";
 import {
   DelayBadge,
   MunicipalityBadge,
@@ -27,18 +32,43 @@ interface GeoMapExplorerProps {
   projects: PublicProject[];
   contractors: Contractor[];
   wards: WardSummary[];
-  initialFilters: MapFilters;
 }
 
 export function GeoMapExplorer({
   projects,
   contractors,
   wards,
-  initialFilters,
 }: GeoMapExplorerProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+
+  const urlFilters: MapFilters = useMemo(
+    () => ({
+      municipality: readQueryEnum(
+        searchParams,
+        "municipality",
+        ["All", ...MUNICIPALITIES] as const,
+        "All"
+      ),
+      department: readQueryEnum(
+        searchParams,
+        "department",
+        ["All", ...DEPARTMENTS] as const,
+        "All"
+      ),
+      ward: readQueryString(searchParams, "ward", "All"),
+      delayedOnly: readQueryBool(searchParams, "delayedOnly"),
+      colorBy: readQueryEnum(
+        searchParams,
+        "colorBy",
+        ["status", "municipality"] as const,
+        "status"
+      ) as MapColorMode,
+      showCorridors: searchParams.get("showCorridors") !== "0",
+    }),
+    [searchParams]
+  );
 
   const [selectedProject, setSelectedProject] = useState<PublicProject | null>(
     null
@@ -60,8 +90,8 @@ export function GeoMapExplorer({
   );
 
   const filtered = useMemo(
-    () => filterProjects(projects, initialFilters),
-    [projects, initialFilters]
+    () => filterProjects(projects, urlFilters),
+    [projects, urlFilters]
   );
 
   const updateUrl = (updates: Record<string, string | boolean>) => {
@@ -78,10 +108,10 @@ export function GeoMapExplorer({
   };
 
   const hasFilters =
-    initialFilters.municipality !== "All" ||
-    initialFilters.department !== "All" ||
-    initialFilters.ward !== "All" ||
-    initialFilters.delayedOnly;
+    urlFilters.municipality !== "All" ||
+    urlFilters.department !== "All" ||
+    urlFilters.ward !== "All" ||
+    urlFilters.delayedOnly;
 
   const selectedContractor = selectedProject
     ? contractorsById.get(selectedProject.contractorId)
@@ -98,7 +128,7 @@ export function GeoMapExplorer({
               type="button"
               onClick={() => updateUrl({ municipality: m, ward: "All" })}
               className={`h-7 rounded-[100px] px-3.5 text-xs cursor-pointer transition-colors ${
-                initialFilters.municipality === m
+                urlFilters.municipality === m
                   ? "bg-[#15003f] text-white"
                   : "border border-[#cacaca] text-[#1f2023] hover:border-[#7856ff]"
               }`}
@@ -109,7 +139,7 @@ export function GeoMapExplorer({
 
           <select
             aria-label="Filter map by Department"
-            value={initialFilters.department}
+            value={urlFilters.department}
             onChange={(e) => updateUrl({ department: e.target.value })}
             className="text-input-mixpanel h-9 sm:h-8 w-full sm:w-auto px-2.5 text-xs cursor-pointer"
           >
@@ -123,7 +153,7 @@ export function GeoMapExplorer({
 
           <select
             aria-label="Filter map by Ward"
-            value={initialFilters.ward}
+            value={urlFilters.ward}
             onChange={(e) => updateUrl({ ward: e.target.value })}
             className="text-input-mixpanel h-9 sm:h-8 w-full sm:w-auto px-2.5 text-xs cursor-pointer"
           >
@@ -131,8 +161,8 @@ export function GeoMapExplorer({
             {wards
               .filter(
                 (w) =>
-                  initialFilters.municipality === "All" ||
-                  w.municipality === initialFilters.municipality
+                  urlFilters.municipality === "All" ||
+                  w.municipality === urlFilters.municipality
               )
               .map((w) => (
                 <option key={w.id} value={w.id}>
@@ -144,10 +174,10 @@ export function GeoMapExplorer({
           <button
             type="button"
             onClick={() =>
-              updateUrl({ delayedOnly: !initialFilters.delayedOnly })
+              updateUrl({ delayedOnly: !urlFilters.delayedOnly })
             }
             className={`h-7 rounded-[100px] px-3 text-xs cursor-pointer transition-colors ${
-              initialFilters.delayedOnly
+              urlFilters.delayedOnly
                 ? "bg-[#661d2d] text-white"
                 : "border border-[#cacaca] text-[#1f2023] hover:border-[#7856ff]"
             }`}
@@ -179,7 +209,7 @@ export function GeoMapExplorer({
               type="button"
               onClick={() => updateUrl({ colorBy: mode })}
               className={`h-7 rounded-[100px] px-3 text-xs capitalize cursor-pointer ${
-                initialFilters.colorBy === mode
+                urlFilters.colorBy === mode
                   ? "bg-[#7856ff] text-white"
                   : "border border-[#cacaca] text-[#1f2023]"
               }`}
@@ -190,15 +220,15 @@ export function GeoMapExplorer({
           <button
             type="button"
             onClick={() =>
-              updateUrl({ showCorridors: !initialFilters.showCorridors })
+              updateUrl({ showCorridors: !urlFilters.showCorridors })
             }
             className={`h-7 rounded-[100px] px-3 text-xs cursor-pointer ${
-              initialFilters.showCorridors
+              urlFilters.showCorridors
                 ? "bg-[#dad0ff]/60 text-[#15003f] border border-[#9074ff]"
                 : "border border-[#cacaca] text-[#797979]"
             }`}
           >
-            Corridors {initialFilters.showCorridors ? "On" : "Off"}
+            Corridors {urlFilters.showCorridors ? "On" : "Off"}
           </button>
         </div>
       </div>
@@ -206,7 +236,7 @@ export function GeoMapExplorer({
       {/* Live Map Legend */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs">
         <div className="flex flex-wrap items-center gap-3">
-          {initialFilters.colorBy === "status"
+          {urlFilters.colorBy === "status"
             ? PROJECT_STATUSES.map((s) => (
                 <span key={s} className="inline-flex items-center gap-1.5">
                   <span
@@ -247,8 +277,8 @@ export function GeoMapExplorer({
           >
             <CivicMapWrapper
               projects={filtered}
-              colorBy={initialFilters.colorBy}
-              showCorridors={initialFilters.showCorridors}
+              colorBy={urlFilters.colorBy}
+              showCorridors={urlFilters.showCorridors}
               selectedProjectId={selectedProject?.id ?? null}
               onSelectProject={handleSelectProject}
             />

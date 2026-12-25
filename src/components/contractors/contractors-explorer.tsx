@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -23,54 +24,105 @@ import type { ContractorFilters, ContractorSortKey } from "@/types/filters";
 import { filterContractors } from "@/lib/data/selectors";
 import { exportToCsv, exportToJson } from "@/lib/export";
 import { formatInrCompact, formatInrExact, formatPct } from "@/lib/format";
-import { buildSearchQuery } from "@/lib/url-params";
+import {
+  buildSearchQuery,
+  readQueryEnum,
+  readQueryString,
+} from "@/lib/url-params";
 import { ComplianceStatusBadge, MunicipalityBadge } from "@/components/ui/badges";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ContractorRiskMatrix } from "@/components/charts/contractor-risk-matrix";
+import { ChartCardSkeleton } from "@/components/ui/skeleton";
+
+const ContractorRiskMatrix = dynamic(
+  () =>
+    import("@/components/charts/contractor-risk-matrix").then(
+      (m) => m.ContractorRiskMatrix
+    ),
+  { loading: () => <ChartCardSkeleton heightClass="h-[340px]" /> }
+);
 
 interface ContractorsExplorerProps {
   contractors: Contractor[];
-  initialFilters: ContractorFilters;
 }
 
 const columnHelper = createColumnHelper<Contractor>();
 
 export function ContractorsExplorer({
   contractors,
-  initialFilters,
 }: ContractorsExplorerProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const [searchInput, setSearchInput] = useState(initialFilters.q);
+  const urlFilters: ContractorFilters = useMemo(
+    () => ({
+      q: readQueryString(searchParams, "q"),
+      registrationClass: readQueryEnum(
+        searchParams,
+        "class",
+        ["All", ...REGISTRATION_CLASSES] as const,
+        "All"
+      ),
+      complianceStatus: readQueryEnum(
+        searchParams,
+        "compliance",
+        ["All", ...COMPLIANCE_STATUSES] as const,
+        "All"
+      ),
+      municipality: readQueryEnum(
+        searchParams,
+        "municipality",
+        ["All", ...MUNICIPALITIES] as const,
+        "All"
+      ),
+      specialization: readQueryEnum(
+        searchParams,
+        "specialization",
+        ["All", ...DEPARTMENTS] as const,
+        "All"
+      ),
+      sortBy: readQueryEnum(
+        searchParams,
+        "sortBy",
+        ["value", "onTime", "quality", "delay", "overrun"] as const,
+        "value"
+      ) as ContractorSortKey,
+    }),
+    [searchParams]
+  );
+
+  const [searchDraft, setSearchDraft] = useState<string | null>(null);
+  const searchInput = searchDraft ?? urlFilters.q;
   const [sorting, setSorting] = useState<SortingState>([]);
 
   const filtered = useMemo(
     () =>
       filterContractors(contractors, {
-        ...initialFilters,
+        ...urlFilters,
         q: searchInput,
       }),
-    [contractors, initialFilters, searchInput]
+    [contractors, urlFilters, searchInput]
   );
 
   const updateUrlParams = (updates: Record<string, string>) => {
+    if ("q" in updates) {
+      setSearchDraft(null);
+    }
     const qs = buildSearchQuery(updates, new URLSearchParams(searchParams.toString()));
     router.push(`${pathname}${qs}`, { scroll: false });
   };
 
   const resetAll = () => {
-    setSearchInput("");
+    setSearchDraft(null);
     router.push(pathname, { scroll: false });
   };
 
   const hasFilters =
     searchInput.trim() !== "" ||
-    initialFilters.registrationClass !== "All" ||
-    initialFilters.complianceStatus !== "All" ||
-    initialFilters.municipality !== "All" ||
-    initialFilters.specialization !== "All";
+    urlFilters.registrationClass !== "All" ||
+    urlFilters.complianceStatus !== "All" ||
+    urlFilters.municipality !== "All" ||
+    urlFilters.specialization !== "All";
 
   const columns = useMemo(
     () => [
@@ -219,7 +271,7 @@ export function ContractorsExplorer({
             <input
               type="text"
               value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
+              onChange={(e) => setSearchDraft(e.target.value)}
               onBlur={() => updateUrlParams({ q: searchInput })}
               onKeyDown={(e) => {
                 if (e.key === "Enter") updateUrlParams({ q: searchInput });
@@ -231,7 +283,7 @@ export function ContractorsExplorer({
 
           <select
             aria-label="Filter by Registration Class"
-            value={initialFilters.registrationClass}
+            value={urlFilters.registrationClass}
             onChange={(e) => updateUrlParams({ class: e.target.value })}
             className="text-input-mixpanel h-9 px-2.5 text-xs cursor-pointer"
           >
@@ -245,7 +297,7 @@ export function ContractorsExplorer({
 
           <select
             aria-label="Filter by Compliance Status"
-            value={initialFilters.complianceStatus}
+            value={urlFilters.complianceStatus}
             onChange={(e) => updateUrlParams({ compliance: e.target.value })}
             className="text-input-mixpanel h-9 px-2.5 text-xs cursor-pointer"
           >
@@ -259,7 +311,7 @@ export function ContractorsExplorer({
 
           <select
             aria-label="Filter by Municipality"
-            value={initialFilters.municipality}
+            value={urlFilters.municipality}
             onChange={(e) => updateUrlParams({ municipality: e.target.value })}
             className="text-input-mixpanel h-9 px-2.5 text-xs cursor-pointer"
           >
@@ -273,7 +325,7 @@ export function ContractorsExplorer({
 
           <select
             aria-label="Filter by Specialization"
-            value={initialFilters.specialization}
+            value={urlFilters.specialization}
             onChange={(e) => updateUrlParams({ specialization: e.target.value })}
             className="text-input-mixpanel h-9 px-2.5 text-xs cursor-pointer"
           >
@@ -303,7 +355,7 @@ export function ContractorsExplorer({
                 type="button"
                 onClick={() => updateUrlParams({ sortBy: key })}
                 className={`h-7 rounded-[100px] px-3 text-xs cursor-pointer transition-colors ${
-                  initialFilters.sortBy === key
+                  urlFilters.sortBy === key
                     ? "bg-[#15003f] text-white"
                     : "border border-[#cacaca] text-[#1f2023] hover:border-[#7856ff]"
                 }`}

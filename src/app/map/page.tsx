@@ -5,50 +5,13 @@ import {
   getAllProjects,
   getAllWards,
 } from "@/lib/data/repository";
-import {
-  readBooleanParam,
-  readEnumParam,
-  readStringParam,
-  type RawSearchParams,
-} from "@/lib/url-params";
-import { DEPARTMENTS, MUNICIPALITIES } from "@/types/domain";
-import type { MapColorMode, MapFilters } from "@/types/filters";
 import { formatInrCompact } from "@/lib/format";
 import { MunicipalityBadge } from "@/components/ui/badges";
 import { SectionHeader } from "@/components/ui/section-header";
 import { MapSkeleton } from "@/components/ui/skeleton";
 import { GeoMapExplorer } from "@/components/map/geo-map-explorer";
 
-interface MapPageProps {
-  searchParams: Promise<RawSearchParams>;
-}
-
-export default async function MapPage({ searchParams }: MapPageProps) {
-  const params = await searchParams;
-  const initialFilters: MapFilters = {
-    municipality: readEnumParam(
-      params,
-      "municipality",
-      ["All", ...MUNICIPALITIES] as const,
-      "All"
-    ),
-    department: readEnumParam(
-      params,
-      "department",
-      ["All", ...DEPARTMENTS] as const,
-      "All"
-    ),
-    ward: readStringParam(params, "ward", "All"),
-    delayedOnly: readBooleanParam(params, "delayedOnly"),
-    colorBy: readEnumParam(
-      params,
-      "colorBy",
-      ["status", "municipality"] as const,
-      "status"
-    ) as MapColorMode,
-    showCorridors: params.showCorridors !== "0",
-  };
-
+export default function MapPage() {
   const projects = getAllProjects();
   const contractors = getAllContractors();
   const wards = getAllWards();
@@ -72,7 +35,6 @@ export default async function MapPage({ searchParams }: MapPageProps) {
               projects={projects}
               contractors={contractors}
               wards={wards}
-              initialFilters={initialFilters}
             />
           </Suspense>
         </div>

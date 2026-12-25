@@ -35,7 +35,12 @@ import type { ProjectExplorerFilters } from "@/types/filters";
 import { filterProjects } from "@/lib/data/selectors";
 import { exportToCsv, exportToJson } from "@/lib/export";
 import { formatInrCompact, formatInrExact } from "@/lib/format";
-import { buildSearchQuery } from "@/lib/url-params";
+import {
+  buildSearchQuery,
+  readQueryBool,
+  readQueryEnum,
+  readQueryString,
+} from "@/lib/url-params";
 import {
   DelayBadge,
   MunicipalityBadge,
@@ -49,7 +54,6 @@ interface ProjectsExplorerProps {
   projects: PublicProject[];
   contractors: Contractor[];
   wards: WardSummary[];
-  initialFilters: ProjectExplorerFilters;
 }
 
 const columnHelper = createColumnHelper<PublicProject>();
@@ -58,13 +62,49 @@ export function ProjectsExplorer({
   projects,
   contractors,
   wards,
-  initialFilters,
 }: ProjectsExplorerProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const [searchInput, setSearchInput] = useState(initialFilters.q);
+  const urlFilters: ProjectExplorerFilters = useMemo(
+    () => ({
+      q: readQueryString(searchParams, "q"),
+      municipality: readQueryEnum(
+        searchParams,
+        "municipality",
+        ["All", ...MUNICIPALITIES] as const,
+        "All"
+      ),
+      ward: readQueryString(searchParams, "ward", "All"),
+      department: readQueryEnum(
+        searchParams,
+        "department",
+        ["All", ...DEPARTMENTS] as const,
+        "All"
+      ),
+      status: readQueryEnum(
+        searchParams,
+        "status",
+        ["All", ...PROJECT_STATUSES] as const,
+        "All"
+      ),
+      contractor: readQueryString(searchParams, "contractor", "All"),
+      fy: readQueryEnum(
+        searchParams,
+        "fy",
+        ["All", ...FISCAL_YEARS] as const,
+        "All"
+      ),
+      delayedOnly: readQueryBool(searchParams, "delayedOnly"),
+      overrunOnly: readQueryBool(searchParams, "overrunOnly"),
+      view: readQueryEnum(searchParams, "view", ["table", "cards"] as const, "table"),
+    }),
+    [searchParams]
+  );
+
+  const [searchDraft, setSearchDraft] = useState<string | null>(null);
+  const searchInput = searchDraft ?? urlFilters.q;
   const [sorting, setSorting] = useState<SortingState>([
     { id: "revisedCost", desc: true },
   ]);
@@ -79,32 +119,44 @@ export function ProjectsExplorer({
   const filteredProjects = useMemo(
     () =>
       filterProjects(projects, {
-        ...initialFilters,
+        ...urlFilters,
         q: searchInput,
       }),
-    [projects, initialFilters, searchInput]
+    [projects, urlFilters, searchInput]
   );
 
+  const filteredTotals = useMemo(() => {
+    const totalRevised = filteredProjects.reduce((acc, p) => acc + p.revisedCost, 0);
+    const totalSpent = filteredProjects.reduce((acc, p) => acc + p.expenditureToDate, 0);
+    const mismatchCount = filteredProjects.filter(
+      (p) => p.financialProgressPct - p.physicalProgressPct >= 15
+    ).length;
+    return { totalRevised, totalSpent, mismatchCount };
+  }, [filteredProjects]);
+
   const updateUrlParams = (updates: Record<string, string | boolean>) => {
+    if ("q" in updates) {
+      setSearchDraft(null);
+    }
     const qs = buildSearchQuery(updates, new URLSearchParams(searchParams.toString()));
     router.push(`${pathname}${qs}`, { scroll: false });
   };
 
   const resetAllFilters = () => {
-    setSearchInput("");
+    setSearchDraft(null);
     router.push(pathname, { scroll: false });
   };
 
   const hasActiveFilters =
     searchInput.trim() !== "" ||
-    initialFilters.municipality !== "All" ||
-    initialFilters.ward !== "All" ||
-    initialFilters.department !== "All" ||
-    initialFilters.status !== "All" ||
-    initialFilters.contractor !== "All" ||
-    initialFilters.fy !== "All" ||
-    initialFilters.delayedOnly ||
-    initialFilters.overrunOnly;
+    urlFilters.municipality !== "All" ||
+    urlFilters.ward !== "All" ||
+    urlFilters.department !== "All" ||
+    urlFilters.status !== "All" ||
+    urlFilters.contractor !== "All" ||
+    urlFilters.fy !== "All" ||
+    urlFilters.delayedOnly ||
+    urlFilters.overrunOnly;
 
   const columns = useMemo(
     () => [
@@ -251,7 +303,7 @@ export function ProjectsExplorer({
             <input
               type="text"
               value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
+              onChange={(e) => setSearchDraft(e.target.value)}
               onBlur={() => updateUrlParams({ q: searchInput })}
               onKeyDown={(e) => {
                 if (e.key === "Enter") updateUrlParams({ q: searchInput });
@@ -263,7 +315,7 @@ export function ProjectsExplorer({
 
           <select
             aria-label="Filter by Municipality"
-            value={initialFilters.municipality}
+            value={urlFilters.municipality}
             onChange={(e) => updateUrlParams({ municipality: e.target.value, ward: "All" })}
             className="text-input-mixpanel h-9 px-2.5 text-xs cursor-pointer"
           >
@@ -277,7 +329,7 @@ export function ProjectsExplorer({
 
           <select
             aria-label="Filter by Department"
-            value={initialFilters.department}
+            value={urlFilters.department}
             onChange={(e) => updateUrlParams({ department: e.target.value })}
             className="text-input-mixpanel h-9 px-2.5 text-xs cursor-pointer"
           >
@@ -291,7 +343,7 @@ export function ProjectsExplorer({
 
           <select
             aria-label="Filter by Status"
-            value={initialFilters.status}
+            value={urlFilters.status}
             onChange={(e) => updateUrlParams({ status: e.target.value })}
             className="text-input-mixpanel h-9 px-2.5 text-xs cursor-pointer"
           >
@@ -305,7 +357,7 @@ export function ProjectsExplorer({
 
           <select
             aria-label="Filter by Ward"
-            value={initialFilters.ward}
+            value={urlFilters.ward}
             onChange={(e) => updateUrlParams({ ward: e.target.value })}
             className="text-input-mixpanel h-9 px-2.5 text-xs cursor-pointer"
           >
@@ -313,8 +365,8 @@ export function ProjectsExplorer({
             {wards
               .filter(
                 (w) =>
-                  initialFilters.municipality === "All" ||
-                  w.municipality === initialFilters.municipality
+                  urlFilters.municipality === "All" ||
+                  w.municipality === urlFilters.municipality
               )
               .map((w) => (
                 <option key={w.id} value={w.id}>
@@ -328,7 +380,7 @@ export function ProjectsExplorer({
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <select
               aria-label="Filter by Contractor"
-              value={initialFilters.contractor}
+              value={urlFilters.contractor}
               onChange={(e) => updateUrlParams({ contractor: e.target.value })}
               className="text-input-mixpanel h-9 sm:h-8 px-2.5 text-xs cursor-pointer w-full sm:w-auto sm:max-w-[220px]"
             >
@@ -342,7 +394,7 @@ export function ProjectsExplorer({
 
             <select
               aria-label="Filter by Fiscal Year"
-              value={initialFilters.fy}
+              value={urlFilters.fy}
               onChange={(e) => updateUrlParams({ fy: e.target.value })}
               className="text-input-mixpanel h-9 sm:h-8 px-2.5 text-xs cursor-pointer w-full sm:w-auto"
             >
@@ -356,9 +408,9 @@ export function ProjectsExplorer({
 
             <button
               type="button"
-              onClick={() => updateUrlParams({ delayedOnly: !initialFilters.delayedOnly })}
+              onClick={() => updateUrlParams({ delayedOnly: !urlFilters.delayedOnly })}
               className={`h-7 rounded-[100px] px-3 text-xs cursor-pointer transition-colors ${
-                initialFilters.delayedOnly
+                urlFilters.delayedOnly
                   ? "bg-[#661d2d] text-white"
                   : "border border-[#cacaca] text-[#1f2023] hover:border-[#7856ff]"
               }`}
@@ -368,9 +420,9 @@ export function ProjectsExplorer({
 
             <button
               type="button"
-              onClick={() => updateUrlParams({ overrunOnly: !initialFilters.overrunOnly })}
+              onClick={() => updateUrlParams({ overrunOnly: !urlFilters.overrunOnly })}
               className={`h-7 rounded-[100px] px-3 text-xs cursor-pointer transition-colors ${
-                initialFilters.overrunOnly
+                urlFilters.overrunOnly
                   ? "bg-[#472ba0] text-white"
                   : "border border-[#cacaca] text-[#1f2023] hover:border-[#7856ff]"
               }`}
@@ -397,7 +449,7 @@ export function ProjectsExplorer({
                 type="button"
                 onClick={() => updateUrlParams({ view: "table" })}
                 className={`inline-flex items-center gap-1 rounded-[100px] px-2.5 h-6 text-xs cursor-pointer ${
-                  initialFilters.view === "table"
+                  urlFilters.view === "table"
                     ? "bg-[#15003f] text-white"
                     : "text-[#1f2023]"
                 }`}
@@ -409,7 +461,7 @@ export function ProjectsExplorer({
                 type="button"
                 onClick={() => updateUrlParams({ view: "cards" })}
                 className={`inline-flex items-center gap-1 rounded-[100px] px-2.5 h-6 text-xs cursor-pointer ${
-                  initialFilters.view === "cards"
+                  urlFilters.view === "cards"
                     ? "bg-[#15003f] text-white"
                     : "text-[#1f2023]"
                 }`}
@@ -419,7 +471,7 @@ export function ProjectsExplorer({
               </button>
             </div>
 
-            {initialFilters.view === "table" ? (
+            {urlFilters.view === "table" ? (
               <div className="relative">
                 <button
                   type="button"
@@ -482,7 +534,7 @@ export function ProjectsExplorer({
 
       {filteredProjects.length === 0 ? (
         <EmptyState onReset={resetAllFilters} />
-      ) : initialFilters.view === "cards" ? (
+      ) : urlFilters.view === "cards" ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filteredProjects.map((p) => {
             const c = contractorsById.get(p.contractorId);
@@ -626,6 +678,43 @@ export function ProjectsExplorer({
           </div>
         </div>
       )}
+
+      {/* Filtered Totals Summary */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <div className="rounded-[16px] bg-[#15003f] text-white p-5 space-y-1">
+          <span className="eyebrow-label text-[#dad0ff] block">
+            Filtered Sanctioned Value
+          </span>
+          <div className="text-2xl text-white tabular-nums">
+            {formatInrCompact(filteredTotals.totalRevised)}
+          </div>
+          <p className="text-xs text-[#dad0ff]/80">
+            Across {filteredProjects.length} matching tenders
+          </p>
+        </div>
+        <div className="rounded-[16px] bg-[#15003f] text-white p-5 space-y-1">
+          <span className="eyebrow-label text-[#dad0ff] block">
+            Cumulative Expenditure
+          </span>
+          <div className="text-2xl text-[#7fe1d8] tabular-nums">
+            {formatInrCompact(filteredTotals.totalSpent)}
+          </div>
+          <p className="text-xs text-[#dad0ff]/80">
+            Booked against running RA bills
+          </p>
+        </div>
+        <div className="rounded-[16px] bg-[#15003f] text-white p-5 space-y-1">
+          <span className="eyebrow-label text-[#dad0ff] block">
+            Spend-vs-Physical Anomalies
+          </span>
+          <div className="text-2xl text-[#ff8e75] tabular-nums">
+            {filteredTotals.mismatchCount} projects
+          </div>
+          <p className="text-xs text-[#dad0ff]/80">
+            Financial progress leads physical completion by &ge;15%
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

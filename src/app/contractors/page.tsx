@@ -2,18 +2,6 @@ import React, { Suspense } from "react";
 import Link from "next/link";
 import { AlertOctagon } from "lucide-react";
 import { getAllContractors } from "@/lib/data/repository";
-import {
-  readEnumParam,
-  readStringParam,
-  type RawSearchParams,
-} from "@/lib/url-params";
-import {
-  COMPLIANCE_STATUSES,
-  DEPARTMENTS,
-  MUNICIPALITIES,
-  REGISTRATION_CLASSES,
-} from "@/types/domain";
-import type { ContractorFilters, ContractorSortKey } from "@/types/filters";
 import { formatInrCompact, formatInrExact, formatPct } from "@/lib/format";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -21,48 +9,7 @@ import { ComplianceStatusBadge } from "@/components/ui/badges";
 import { TableSkeleton } from "@/components/ui/skeleton";
 import { ContractorsExplorer } from "@/components/contractors/contractors-explorer";
 
-interface ContractorsPageProps {
-  searchParams: Promise<RawSearchParams>;
-}
-
-export default async function ContractorsPage({
-  searchParams,
-}: ContractorsPageProps) {
-  const params = await searchParams;
-  const initialFilters: ContractorFilters = {
-    q: readStringParam(params, "q"),
-    registrationClass: readEnumParam(
-      params,
-      "class",
-      ["All", ...REGISTRATION_CLASSES] as const,
-      "All"
-    ),
-    complianceStatus: readEnumParam(
-      params,
-      "compliance",
-      ["All", ...COMPLIANCE_STATUSES] as const,
-      "All"
-    ),
-    municipality: readEnumParam(
-      params,
-      "municipality",
-      ["All", ...MUNICIPALITIES] as const,
-      "All"
-    ),
-    specialization: readEnumParam(
-      params,
-      "specialization",
-      ["All", ...DEPARTMENTS] as const,
-      "All"
-    ),
-    sortBy: readEnumParam(
-      params,
-      "sortBy",
-      ["value", "onTime", "quality", "delay", "overrun"] as const,
-      "value"
-    ) as ContractorSortKey,
-  };
-
+export default function ContractorsPage() {
   const contractors = getAllContractors();
   const totalContractValue = contractors.reduce(
     (acc, c) => acc + c.totalRevisedValue,
@@ -115,10 +62,7 @@ export default async function ContractorsPage({
           </div>
 
           <Suspense fallback={<TableSkeleton rows={8} />}>
-            <ContractorsExplorer
-              contractors={contractors}
-              initialFilters={initialFilters}
-            />
+            <ContractorsExplorer contractors={contractors} />
           </Suspense>
         </div>
       </section>

@@ -5,6 +5,7 @@ import { TopNav } from "@/components/layout/top-nav";
 import { Footer } from "@/components/layout/footer";
 import { CommandPalette } from "@/components/layout/command-palette";
 import { getGlobalSearchIndex } from "@/lib/data/repository";
+import { withBasePath } from "@/lib/base-path";
 
 const hankenGrotesk = Hanken_Grotesk({
   subsets: ["latin"],
@@ -26,13 +27,37 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://rrsathe.github.io/CivicPulse/"),
   title: "CivicPulse | PCMC & PMC Public Projects & Contractor Intelligence",
   description:
     "Multi-page civic infrastructure & contractor accountability dashboard for Pune Municipal Corporation (PMC) and Pimpri-Chinchwad Municipal Corporation (PCMC).",
   icons: {
-    icon: "/logo.webp",
-    shortcut: "/logo.webp",
-    apple: "/logo.webp",
+    icon: withBasePath("/icon-64.png"),
+    shortcut: withBasePath("/icon-64.png"),
+    apple: withBasePath("/apple-icon.png"),
+  },
+  openGraph: {
+    title: "CivicPulse | PCMC & PMC Public Projects & Contractor Intelligence",
+    description:
+      "Track municipal infrastructure budgets, contractor risk, ward-level equity, and project execution across PMC and PCMC.",
+    url: "https://rrsathe.github.io/CivicPulse/",
+    siteName: "CivicPulse",
+    type: "website",
+    images: [
+      {
+        url: withBasePath("/og-image.png"),
+        width: 1200,
+        height: 630,
+        alt: "CivicPulse PCMC & PMC Public Projects Dashboard",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "CivicPulse | PCMC & PMC Public Projects & Contractor Intelligence",
+    description:
+      "Track municipal infrastructure budgets, contractor risk, ward-level equity, and project execution across PMC and PCMC.",
+    images: [withBasePath("/og-image.png")],
   },
 };
 

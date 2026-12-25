@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Search, X } from "lucide-react";
+import { withBasePath } from "@/lib/base-path";
 
 const NAV_LINKS = [
   { href: "/", label: "Overview" },
@@ -32,7 +33,7 @@ export function TopNav() {
         >
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-full overflow-hidden border border-[#cacaca]/80 bg-[#fff0ed] shrink-0">
             <Image
-              src="/logo.webp"
+              src={withBasePath("/logo.webp")}
               alt="CivicPulse PMC · PCMC Emblem"
               width={36}
               height={36}
