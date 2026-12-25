@@ -5,6 +5,7 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { PublicProject } from "@/types/domain";
 import type { MapColorMode } from "@/types/filters";
+import { ensureMapLibreWorker } from "@/lib/maplibre";
 import {
   MIXPANEL_COLORS,
   MUNICIPALITY_CHART_COLORS,
@@ -165,6 +166,7 @@ export function CivicMapCanvas({
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [basemap, setBasemap] = useState<BasemapStyleId>("positron");
+  const [mapError, setMapError] = useState<string | null>(null);
 
   const projectsRef = useRef(projects);
   const colorByRef = useRef(colorBy);
@@ -196,6 +198,8 @@ export function CivicMapCanvas({
     const container = containerRef.current;
     if (!container) return;
 
+    ensureMapLibreWorker();
+
     const map = new maplibregl.Map({
       container,
       style: OPENFREEMAP_STYLES.positron.url,
@@ -216,7 +220,15 @@ export function CivicMapCanvas({
       offset: 10,
     });
 
+    map.on("error", (ev) => {
+      if (ev.error) {
+        setMapError("Unable to load OpenFreeMap vector tiles or WebGL context.");
+      }
+    });
+
     const installDataLayers = () => {
+      setMapError(null);
+      map.resize();
       const currentProjects = projectsRef.current;
       const currentColorBy = colorByRef.current;
       const selectedId = selectedIdRef.current ?? "";
@@ -531,6 +543,12 @@ export function CivicMapCanvas({
           </button>
         ))}
       </div>
+
+      {mapError ? (
+        <div className="absolute bottom-3 left-3 right-3 z-10 rounded-[12px] bg-[#661d2d] border border-[#ff8e75]/50 px-3.5 py-2 text-xs text-[#ffd7cf]">
+          {mapError}
+        </div>
+      ) : null}
     </div>
   );
 }

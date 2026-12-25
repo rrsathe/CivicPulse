@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { PublicProject } from "@/types/domain";
+import { ensureMapLibreWorker } from "@/lib/maplibre";
 import { MIXPANEL_COLORS, PROJECT_STATUS_CHART_COLORS } from "@/lib/theme";
 
 const OPENFREEMAP_POSITRON = "https://tiles.openfreemap.org/styles/positron";
@@ -30,10 +31,13 @@ function createSitePopupNode(project: PublicProject): HTMLElement {
 
 export function ProjectSiteMap({ project }: { project: PublicProject }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [mapError, setMapError] = useState<string | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
+
+    ensureMapLibreWorker();
 
     const markerColor =
       PROJECT_STATUS_CHART_COLORS[project.status] ?? MIXPANEL_COLORS.primary;
@@ -58,7 +62,15 @@ export function ProjectSiteMap({ project }: { project: PublicProject }) {
       offset: 12,
     });
 
+    map.on("error", (ev) => {
+      if (ev.error) {
+        setMapError("Unable to load OpenFreeMap vector tiles or WebGL context.");
+      }
+    });
+
     map.on("load", () => {
+      setMapError(null);
+      map.resize();
       if (project.corridorPolyline && project.corridorPolyline.length > 1) {
         map.addSource("site-corridor", {
           type: "geojson",
@@ -141,9 +153,13 @@ export function ProjectSiteMap({ project }: { project: PublicProject }) {
   }, [project]);
 
   return (
-    <div
-      ref={containerRef}
-      className="h-[280px] w-full rounded-[12px] overflow-hidden border border-[#cacaca]"
-    />
+    <div className="relative h-[280px] w-full rounded-[12px] overflow-hidden border border-[#cacaca]">
+      <div ref={containerRef} className="h-full w-full" />
+      {mapError ? (
+        <div className="absolute bottom-2 left-2 right-2 rounded-[8px] bg-[#661d2d] px-3 py-1.5 text-[11px] text-[#ffd7cf]">
+          {mapError}
+        </div>
+      ) : null}
+    </div>
   );
 }
