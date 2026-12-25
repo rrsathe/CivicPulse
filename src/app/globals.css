@@ -218,8 +218,38 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Leaflet container z-index containment */
-.leaflet-container {
+/* MapLibre GL container & Mixpanel-styled popups */
+.maplibregl-map {
   font-family: var(--font-sans);
   z-index: 1;
+}
+
+.maplibregl-popup-content {
+  background-color: var(--mp-primary-eggplant) !important;
+  color: var(--mp-canvas) !important;
+  border: 1px solid rgba(144, 116, 255, 0.45) !important;
+  border-radius: 12px !important;
+  padding: 10px 12px !important;
+  box-shadow: var(--mp-shadow-indigo) !important;
+}
+
+.maplibregl-popup-anchor-top .maplibregl-popup-tip {
+  border-bottom-color: var(--mp-primary-eggplant) !important;
+}
+
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+  border-top-color: var(--mp-primary-eggplant) !important;
+}
+
+.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: var(--mp-primary-eggplant) !important;
+}
+
+.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: var(--mp-primary-eggplant) !important;
+}
+
+.maplibregl-popup-close-button {
+  color: var(--mp-lilac) !important;
+  padding: 2px 6px !important;
 }
