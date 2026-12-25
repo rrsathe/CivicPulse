@@ -24,6 +24,11 @@ export const metadata: Metadata = {
   title: "CivicPulse | PCMC & PMC Public Projects & Contractor Intelligence",
   description:
     "Multi-page civic infrastructure & contractor accountability dashboard for Pune Municipal Corporation (PMC) and Pimpri-Chinchwad Municipal Corporation (PCMC).",
+  icons: {
+    icon: "/logo.webp",
+    shortcut: "/logo.webp",
+    apple: "/logo.webp",
+  },
 };
 
 export default function RootLayout({

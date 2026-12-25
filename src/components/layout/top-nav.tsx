@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Search, X } from "lucide-react";
@@ -29,8 +30,15 @@ export function TopNav() {
           href="/"
           className="flex items-center gap-2.5 text-[#1f2023] shrink-0 group"
         >
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-[6px] bg-[#15003f] text-white text-[11px] font-medium tracking-tight">
-            CP
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full overflow-hidden border border-[#cacaca]/80 bg-[#fff0ed] shrink-0">
+            <Image
+              src="/logo.webp"
+              alt="CivicPulse PMC · PCMC Emblem"
+              width={36}
+              height={36}
+              priority
+              className="h-full w-full object-cover scale-[1.08]"
+            />
           </span>
           <span className="text-[15px] font-normal tracking-[-0.01em] text-[#1f2023] group-hover:text-[#7856ff] transition-colors">
             CivicPulse
