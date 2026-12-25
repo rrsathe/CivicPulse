@@ -3,6 +3,8 @@ import { Hanken_Grotesk, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import { TopNav } from "@/components/layout/top-nav";
 import { Footer } from "@/components/layout/footer";
+import { CommandPalette } from "@/components/layout/command-palette";
+import { getGlobalSearchIndex } from "@/lib/data/repository";
 
 const hankenGrotesk = Hanken_Grotesk({
   subsets: ["latin"],
@@ -29,6 +31,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const searchIndex = getGlobalSearchIndex();
+
   return (
     <html
       lang="en"
@@ -36,6 +40,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen flex flex-col bg-white text-[#1f2023] antialiased">
         <TopNav />
+        <CommandPalette index={searchIndex} />
         <main className="flex-1">{children}</main>
         <Footer />
       </body>
