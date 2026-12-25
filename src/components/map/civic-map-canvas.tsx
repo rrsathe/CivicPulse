@@ -523,7 +523,7 @@ export function CivicMapCanvas({
   };
 
   return (
-    <div className="relative h-[480px] lg:h-[620px] w-full rounded-[16px] overflow-hidden border border-[#cacaca]">
+    <div className="relative h-[420px] sm:h-[500px] lg:h-[620px] w-full rounded-[16px] overflow-hidden border border-[#cacaca]">
       <div ref={containerRef} className="h-full w-full" />
 
       {/* OpenFreeMap Vector Style Switcher */}

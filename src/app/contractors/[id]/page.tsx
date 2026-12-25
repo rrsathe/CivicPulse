@@ -157,19 +157,59 @@ export default async function ContractorDetailPage({
 
           {/* Complete Project Portfolio Table */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
               <h2 className="heading-md text-[#1f2023] font-normal">
                 Assigned Public Works Portfolio ({portfolio.length})
               </h2>
               <Link
                 href={`/projects?contractor=${contractor.id}`}
-                className="text-xs text-[#0000ee] hover:underline"
+                className="text-xs text-[#0000ee] hover:underline self-start sm:self-auto"
               >
                 Open in Projects Explorer →
               </Link>
             </div>
 
-            <div className="card-hairline overflow-hidden">
+            {/* Mobile Portfolio Cards */}
+            <div className="md:hidden space-y-3">
+              {portfolio.map((p) => (
+                <div key={p.id} className="card-hairline p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <MunicipalityBadge municipality={p.municipality} />
+                      <span className="text-[11px] text-[#797979] tabular-nums truncate">
+                        {p.tenderId}
+                      </span>
+                    </div>
+                    <ProjectStatusBadge status={p.status} />
+                  </div>
+                  <Link
+                    href={`/projects/${p.id}`}
+                    className="text-sm text-[#1f2023] hover:text-[#0000ee] hover:underline block break-words"
+                  >
+                    {p.title}
+                  </Link>
+                  <div className="text-[11px] text-[#797979]">
+                    {p.wardName} · {p.department}
+                  </div>
+                  <ProgressPair
+                    physicalPct={p.physicalProgressPct}
+                    financialPct={p.financialProgressPct}
+                  />
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#cacaca]/60 text-xs tabular-nums">
+                    <div>
+                      <span className="text-[#1f2023]">{formatInrCompact(p.revisedCost)}</span>{" "}
+                      <span className="text-[#797979]">
+                        ({formatVariancePct(p.revisedCost, p.awardedCost)})
+                      </span>
+                    </div>
+                    <DelayBadge delayDays={p.delayDays} />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Portfolio Table */}
+            <div className="hidden md:block card-hairline overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>

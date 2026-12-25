@@ -351,7 +351,95 @@ export function ContractorsExplorer({
         <>
           <ContractorRiskMatrix contractors={filtered} />
 
-          <div className="card-hairline overflow-hidden">
+          {/* Mobile Card List */}
+          <div className="md:hidden space-y-3">
+            {filtered.map((c, idx) => (
+              <div key={c.id} className="card-hairline p-4 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#dad0ff]/45 text-[11px] text-[#15003f] tabular-nums shrink-0 mt-0.5">
+                      {idx + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <Link
+                        href={`/contractors/${c.id}`}
+                        className="text-sm text-[#1f2023] hover:text-[#0000ee] hover:underline block break-words"
+                      >
+                        {c.name}
+                      </Link>
+                      <div className="text-[11px] text-[#797979] mt-0.5">
+                        {c.registrationClass} · {c.vendorCode}
+                      </div>
+                    </div>
+                  </div>
+                  <ComplianceStatusBadge status={c.complianceStatus} />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {c.municipalities.map((m) => (
+                    <MunicipalityBadge key={m} municipality={m} />
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5 text-xs pt-1 border-t border-[#cacaca]/60 tabular-nums">
+                  <div>
+                    <span className="text-[10px] uppercase tracking-[1.2px] text-[#797979] block">
+                      Portfolio
+                    </span>
+                    <span className="text-[#1f2023]">
+                      {formatInrCompact(c.totalRevisedValue)}
+                    </span>
+                    <span className="text-[11px] text-[#797979] block">
+                      {c.totalProjects} works ({c.activeProjects} active)
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase tracking-[1.2px] text-[#797979] block">
+                      On-Time / Delay
+                    </span>
+                    <span
+                      className={
+                        c.onTimeDeliveryRatePct < 65
+                          ? "text-[#661d2d]"
+                          : "text-[#1f2023]"
+                      }
+                    >
+                      {formatPct(c.onTimeDeliveryRatePct)}
+                    </span>
+                    <span className="text-[11px] text-[#797979] block">
+                      Avg {c.avgDelayDays}d delay
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase tracking-[1.2px] text-[#797979] block">
+                      Avg Overrun
+                    </span>
+                    <span
+                      className={
+                        c.avgCostOverrunPct > 10
+                          ? "text-[#661d2d]"
+                          : "text-[#1f2023]"
+                      }
+                    >
+                      {c.avgCostOverrunPct > 0 ? "+" : ""}
+                      {formatPct(c.avgCostOverrunPct)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase tracking-[1.2px] text-[#797979] block">
+                      Quality Score
+                    </span>
+                    <span className="text-[#1f2023]">
+                      {c.avgQualityScore.toFixed(1)}/100
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block card-hairline overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>

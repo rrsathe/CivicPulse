@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowUpRight, Layers, MapPin, RotateCcw, X } from "lucide-react";
@@ -43,6 +43,16 @@ export function GeoMapExplorer({
   const [selectedProject, setSelectedProject] = useState<PublicProject | null>(
     null
   );
+  const drawerRef = useRef<HTMLElement>(null);
+
+  const handleSelectProject = (project: PublicProject) => {
+    setSelectedProject(project);
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      setTimeout(() => {
+        drawerRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 60);
+    }
+  };
 
   const contractorsById = useMemo(
     () => new Map(contractors.map((c) => [c.id, c])),
@@ -101,7 +111,7 @@ export function GeoMapExplorer({
             aria-label="Filter map by Department"
             value={initialFilters.department}
             onChange={(e) => updateUrl({ department: e.target.value })}
-            className="text-input-mixpanel h-8 px-2.5 text-xs cursor-pointer"
+            className="text-input-mixpanel h-9 sm:h-8 w-full sm:w-auto px-2.5 text-xs cursor-pointer"
           >
             <option value="All">All Departments</option>
             {DEPARTMENTS.map((d) => (
@@ -115,7 +125,7 @@ export function GeoMapExplorer({
             aria-label="Filter map by Ward"
             value={initialFilters.ward}
             onChange={(e) => updateUrl({ ward: e.target.value })}
-            className="text-input-mixpanel h-8 px-2.5 text-xs cursor-pointer"
+            className="text-input-mixpanel h-9 sm:h-8 w-full sm:w-auto px-2.5 text-xs cursor-pointer"
           >
             <option value="All">All Wards</option>
             {wards
@@ -240,12 +250,12 @@ export function GeoMapExplorer({
               colorBy={initialFilters.colorBy}
               showCorridors={initialFilters.showCorridors}
               selectedProjectId={selectedProject?.id ?? null}
-              onSelectProject={setSelectedProject}
+              onSelectProject={handleSelectProject}
             />
           </div>
 
           {selectedProject ? (
-            <aside className="lg:col-span-4 card-hairline p-6 space-y-4">
+            <aside ref={drawerRef} className="lg:col-span-4 card-hairline p-4 sm:p-6 space-y-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <MunicipalityBadge municipality={selectedProject.municipality} />

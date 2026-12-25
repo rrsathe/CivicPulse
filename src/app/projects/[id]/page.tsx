@@ -250,14 +250,14 @@ export default async function ProjectDetailPage({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-1">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
                     <span className="text-xs text-[#797979] flex items-center gap-1.5">
-                      <UserCheck className="h-3.5 w-3.5" />
-                      {project.executingOfficer}
+                      <UserCheck className="h-3.5 w-3.5 shrink-0" />
+                      <span>{project.executingOfficer}</span>
                     </span>
                     <Link
                       href={`/contractors/${contractor.id}`}
-                      className="btn-mixpanel-primary"
+                      className="btn-mixpanel-primary self-start sm:self-auto"
                     >
                       Contractor Profile
                     </Link>
@@ -266,15 +266,17 @@ export default async function ProjectDetailPage({
               ) : null}
 
               {/* Location Map */}
-              <div className="card-hairline p-5 space-y-3">
-                <div className="flex items-center justify-between text-xs">
+              <div className="card-hairline p-4 sm:p-5 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 text-xs">
                   <span className="eyebrow-label text-[#472ba0] flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5" />
-                    Site Coordinates ({project.lat.toFixed(4)}° N, {project.lng.toFixed(4)}° E)
+                    <MapPin className="h-3.5 w-3.5 shrink-0" />
+                    <span>
+                      Site ({project.lat.toFixed(4)}° N, {project.lng.toFixed(4)}° E)
+                    </span>
                   </span>
                   <Link
                     href={`/map?ward=${project.wardId}`}
-                    className="text-[#0000ee] hover:underline"
+                    className="text-[#0000ee] hover:underline self-start sm:self-auto whitespace-nowrap"
                   >
                     Open full map →
                   </Link>

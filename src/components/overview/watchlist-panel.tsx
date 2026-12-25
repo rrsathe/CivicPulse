@@ -20,13 +20,13 @@ export function WatchlistPanel({ projects, contractorsById }: WatchlistPanelProp
   }
 
   return (
-    <div className="feature-tile p-6 space-y-4">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#661d2d] text-[#ffd7cf]">
+    <div className="feature-tile p-4 sm:p-6 space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#661d2d] text-[#ffd7cf] shrink-0">
             <AlertTriangle className="h-4 w-4" />
           </span>
-          <div>
+          <div className="min-w-0">
             <h3 className="heading-md text-white font-normal">
               High-Risk Watchlist (Top {projects.length} Escalated Works)
             </h3>
@@ -38,7 +38,7 @@ export function WatchlistPanel({ projects, contractorsById }: WatchlistPanelProp
 
         <Link
           href="/projects?delayedOnly=1"
-          className="text-xs text-[#9074ff] hover:text-white underline underline-offset-2 whitespace-nowrap"
+          className="text-xs text-[#9074ff] hover:text-white underline underline-offset-2 whitespace-nowrap self-start sm:self-auto"
         >
           View all delayed →
         </Link>
@@ -64,13 +64,13 @@ export function WatchlistPanel({ projects, contractorsById }: WatchlistPanelProp
                 </div>
                 <Link
                   href={`/projects/${p.id}`}
-                  className="text-sm text-white hover:text-[#9074ff] transition-colors inline-flex items-center gap-1"
+                  className="text-sm text-white hover:text-[#9074ff] transition-colors flex items-start gap-1 max-w-full"
                 >
-                  <span className="truncate">{p.title}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+                  <span className="break-words">{p.title}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                 </Link>
                 {contractor ? (
-                  <div className="text-xs text-[#dad0ff]/75">
+                  <div className="text-xs text-[#dad0ff]/75 break-words">
                     Contractor:{" "}
                     <Link
                       href={`/contractors/${contractor.id}`}
@@ -83,7 +83,7 @@ export function WatchlistPanel({ projects, contractorsById }: WatchlistPanelProp
                 ) : null}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 shrink-0 tabular-nums text-xs">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0 tabular-nums text-xs">
                 <span className="rounded-[4px] bg-[#661d2d] border border-[#ff8e75]/50 px-2.5 py-1 text-[#ffd7cf]">
                   +{p.delayDays}d delay
                 </span>

@@ -14,11 +14,14 @@ import {
 import type { DelayCauseItem } from "@/lib/data/selectors";
 import { formatInrCompact } from "@/lib/format";
 import { CHART_SERIES_COLORS, MIXPANEL_COLORS } from "@/lib/theme";
+import { useIsMobile } from "@/lib/use-media-query";
 import { MixpanelChartTooltip } from "./chart-tooltip";
 
 export function DelayCausesChart({ data }: { data: DelayCauseItem[] }) {
+  const isMobile = useIsMobile();
+
   return (
-    <div className="card-hairline p-6 space-y-5 min-w-0">
+    <div className="card-hairline p-4 sm:p-6 space-y-5 min-w-0">
       <div>
         <span className="eyebrow-label text-[#472ba0] block">
           Root-Cause Attribution
@@ -34,7 +37,7 @@ export function DelayCausesChart({ data }: { data: DelayCauseItem[] }) {
             <BarChart
               data={data}
               layout="vertical"
-              margin={{ top: 6, right: 20, left: 10, bottom: 6 }}
+              margin={{ top: 6, right: isMobile ? 10 : 20, left: isMobile ? 0 : 10, bottom: 6 }}
             >
               <CartesianGrid
                 strokeDasharray="3 3"
@@ -52,8 +55,8 @@ export function DelayCausesChart({ data }: { data: DelayCauseItem[] }) {
               <YAxis
                 type="category"
                 dataKey="reason"
-                width={136}
-                tick={{ fill: MIXPANEL_COLORS.ink, fontSize: 11 }}
+                width={isMobile ? 104 : 136}
+                tick={{ fill: MIXPANEL_COLORS.ink, fontSize: isMobile ? 10 : 11 }}
                 axisLine={false}
                 tickLine={false}
               />

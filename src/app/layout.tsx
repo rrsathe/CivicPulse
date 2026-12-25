@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import { TopNav } from "@/components/layout/top-nav";
@@ -19,6 +19,11 @@ const interTight = Inter_Tight({
   display: "swap",
   variable: "--font-apercu",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+};
 
 export const metadata: Metadata = {
   title: "CivicPulse | PCMC & PMC Public Projects & Contractor Intelligence",

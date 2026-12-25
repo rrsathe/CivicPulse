@@ -64,12 +64,12 @@ export function OverviewFilters({
       </div>
 
       {/* Fiscal Year + Department Selects */}
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5">
         <select
           aria-label="Filter by Fiscal Year"
           value={fy}
           onChange={(e) => updateFilter({ fy: e.target.value })}
-          className="text-input-mixpanel h-9 px-3 text-xs cursor-pointer"
+          className="text-input-mixpanel h-9 w-full sm:w-auto px-3 text-xs cursor-pointer"
         >
           <option value="All">All Fiscal Years</option>
           {FISCAL_YEARS.map((year) => (
@@ -83,7 +83,7 @@ export function OverviewFilters({
           aria-label="Filter by Department"
           value={department}
           onChange={(e) => updateFilter({ department: e.target.value })}
-          className="text-input-mixpanel h-9 px-3 text-xs cursor-pointer"
+          className="text-input-mixpanel h-9 w-full sm:w-auto px-3 text-xs cursor-pointer"
         >
           <option value="All">All Departments</option>
           {DEPARTMENTS.map((dept) => (
@@ -97,7 +97,7 @@ export function OverviewFilters({
           <button
             type="button"
             onClick={resetAll}
-            className="btn-mixpanel-secondary cursor-pointer"
+            className="btn-mixpanel-secondary w-full sm:w-auto cursor-pointer"
           >
             <RotateCcw className="h-3 w-3" />
             <span>Reset</span>

@@ -14,6 +14,7 @@ import {
 import type { DepartmentBreakdownItem } from "@/lib/data/selectors";
 import type { Contractor } from "@/types/domain";
 import { MIXPANEL_COLORS } from "@/lib/theme";
+import { useIsMobile } from "@/lib/use-media-query";
 import { MixpanelChartTooltip } from "./chart-tooltip";
 
 interface OverrunDistChartProps {
@@ -25,12 +26,18 @@ export function OverrunDistChart({
   deptData,
   contractors,
 }: OverrunDistChartProps) {
+  const isMobile = useIsMobile();
+  const maxLabelLen = isMobile ? 14 : 22;
+
   const topOverrunContractors = [...contractors]
     .filter((c) => c.totalProjects > 0)
     .sort((a, b) => b.avgCostOverrunPct - a.avgCostOverrunPct)
     .slice(0, 7)
     .map((c) => ({
-      name: c.name.length > 22 ? `${c.name.slice(0, 20)}…` : c.name,
+      name:
+        c.name.length > maxLabelLen
+          ? `${c.name.slice(0, maxLabelLen - 2)}…`
+          : c.name,
       overrunPct: c.avgCostOverrunPct,
     }));
 
@@ -43,7 +50,7 @@ export function OverrunDistChart({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div className="card-hairline p-6 space-y-4 min-w-0">
+      <div className="card-hairline p-4 sm:p-6 space-y-4 min-w-0">
         <div>
           <span className="eyebrow-label text-[#472ba0] block">
             Department Escalation
@@ -56,7 +63,7 @@ export function OverrunDistChart({
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={deptChartData}
-              margin={{ top: 8, right: 12, left: 0, bottom: 8 }}
+              margin={{ top: 8, right: isMobile ? 4 : 12, left: isMobile ? -12 : 0, bottom: 8 }}
             >
               <CartesianGrid
                 strokeDasharray="3 3"
@@ -66,7 +73,11 @@ export function OverrunDistChart({
               />
               <XAxis
                 dataKey="name"
-                tick={{ fill: MIXPANEL_COLORS.ink, fontSize: 11 }}
+                interval={0}
+                angle={isMobile ? -32 : 0}
+                textAnchor={isMobile ? "end" : "middle"}
+                height={isMobile ? 54 : 30}
+                tick={{ fill: MIXPANEL_COLORS.ink, fontSize: isMobile ? 10 : 11 }}
                 axisLine={{ stroke: MIXPANEL_COLORS.hairline }}
                 tickLine={false}
               />
@@ -103,7 +114,7 @@ export function OverrunDistChart({
         </div>
       </div>
 
-      <div className="card-hairline p-6 space-y-4 min-w-0">
+      <div className="card-hairline p-4 sm:p-6 space-y-4 min-w-0">
         <div>
           <span className="eyebrow-label text-[#472ba0] block">
             Vendor Escalation
@@ -117,7 +128,7 @@ export function OverrunDistChart({
             <BarChart
               data={topOverrunContractors}
               layout="vertical"
-              margin={{ top: 8, right: 20, left: 10, bottom: 8 }}
+              margin={{ top: 8, right: isMobile ? 10 : 20, left: isMobile ? 0 : 10, bottom: 8 }}
             >
               <CartesianGrid
                 strokeDasharray="3 3"
@@ -135,8 +146,8 @@ export function OverrunDistChart({
               <YAxis
                 type="category"
                 dataKey="name"
-                width={140}
-                tick={{ fill: MIXPANEL_COLORS.ink, fontSize: 11 }}
+                width={isMobile ? 104 : 140}
+                tick={{ fill: MIXPANEL_COLORS.ink, fontSize: isMobile ? 10 : 11 }}
                 axisLine={false}
                 tickLine={false}
               />

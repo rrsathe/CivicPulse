@@ -18,6 +18,7 @@ import type { Contractor } from "@/types/domain";
 import { COMPLIANCE_STATUSES } from "@/types/domain";
 import { COMPLIANCE_CHART_COLORS, MIXPANEL_COLORS } from "@/lib/theme";
 import { formatInrCompact, lakhsToCrores } from "@/lib/format";
+import { useIsMobile } from "@/lib/use-media-query";
 
 interface RiskMatrixPoint {
   id: string;
@@ -69,6 +70,7 @@ export function ContractorRiskMatrix({
   contractors: Contractor[];
 }) {
   const router = useRouter();
+  const isMobile = useIsMobile();
 
   const pointsByStatus = COMPLIANCE_STATUSES.map((status) => ({
     status,
@@ -89,7 +91,7 @@ export function ContractorRiskMatrix({
   })).filter((g) => g.data.length > 0);
 
   return (
-    <div className="card-hairline p-6 space-y-4 min-w-0">
+    <div className="card-hairline p-4 sm:p-6 space-y-4 min-w-0">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
           <span className="eyebrow-label text-[#472ba0] block">
@@ -104,9 +106,16 @@ export function ContractorRiskMatrix({
         </span>
       </div>
 
-      <div className="h-[340px] w-full min-w-0">
+      <div className="h-[300px] sm:h-[340px] w-full min-w-0">
         <ResponsiveContainer width="100%" height="100%">
-          <ScatterChart margin={{ top: 14, right: 20, bottom: 16, left: 4 }}>
+          <ScatterChart
+            margin={{
+              top: 14,
+              right: isMobile ? 10 : 20,
+              bottom: 16,
+              left: isMobile ? -12 : 4,
+            }}
+          >
             <CartesianGrid strokeDasharray="3 3" stroke="#cacaca" strokeOpacity={0.5} />
             <XAxis
               type="number"
@@ -122,6 +131,7 @@ export function ContractorRiskMatrix({
               dataKey="overrunPct"
               name="Avg Cost Overrun"
               unit="%"
+              width={42}
               tick={{ fill: MIXPANEL_COLORS.muted, fontSize: 11 }}
               axisLine={false}
               tickLine={false}
@@ -148,6 +158,7 @@ export function ContractorRiskMatrix({
                 data={group.data}
                 fill={group.color}
                 fillOpacity={0.85}
+                isAnimationActive={false}
                 className="cursor-pointer"
                 onClick={(pointData: unknown) => {
                   const pt = pointData as Partial<RiskMatrixPoint>;

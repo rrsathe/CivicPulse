@@ -125,7 +125,7 @@ export default async function AnalyticsPage({
 
             {/* Flagged Anomalies Table */}
             {flaggedAnomalies.length > 0 ? (
-              <div className="feature-tile p-6 space-y-4">
+              <div className="feature-tile p-4 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <span className="eyebrow-label text-[#ff8e75] block">
@@ -137,7 +137,50 @@ export default async function AnalyticsPage({
                   </div>
                 </div>
 
-                <div className="overflow-x-auto">
+                {/* Mobile Anomaly Cards */}
+                <div className="md:hidden space-y-3">
+                  {flaggedAnomalies.map((item) => (
+                    <div
+                      key={item.id}
+                      className="rounded-[12px] bg-[#15003f]/70 border border-[#9074ff]/25 p-3.5 space-y-2.5 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <MunicipalityBadge municipality={item.municipality} dark />
+                          <span className="text-[#dad0ff] tabular-nums truncate">
+                            {item.tenderId}
+                          </span>
+                        </div>
+                        <span className="rounded-[4px] bg-[#661d2d] border border-[#ff8e75]/40 px-2 py-0.5 text-[#ffd7cf] tabular-nums shrink-0">
+                          +{item.gapPct.toFixed(1)}% lead
+                        </span>
+                      </div>
+                      <Link
+                        href={`/projects/${item.id}`}
+                        className="text-sm text-white hover:text-[#9074ff] hover:underline block break-words"
+                      >
+                        {item.title}
+                      </Link>
+                      <div className="grid grid-cols-3 gap-2 pt-1.5 border-t border-[#9074ff]/15 tabular-nums">
+                        <div>
+                          <span className="text-[10px] text-[#dad0ff]/75 block">Physical</span>
+                          <span className="text-white">{item.physicalProgressPct.toFixed(1)}%</span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-[#dad0ff]/75 block">Financial</span>
+                          <span className="text-[#ff8e75]">{item.financialProgressPct.toFixed(1)}%</span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-[#dad0ff]/75 block">Spent</span>
+                          <span className="text-white">{formatInrCompact(item.expenditureLakhs)}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Anomaly Table */}
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-[#9074ff]/25 text-[11px] uppercase tracking-[1.4px] text-[#dad0ff]">

@@ -16,6 +16,7 @@ import {
 import type { ProgressAnomalyPoint } from "@/lib/data/selectors";
 import { formatInrCompact } from "@/lib/format";
 import { MIXPANEL_COLORS } from "@/lib/theme";
+import { useIsMobile } from "@/lib/use-media-query";
 
 interface AnomalyTooltipProps {
   active?: boolean;
@@ -52,11 +53,12 @@ export function AnomalyScatterChart({
   data: ProgressAnomalyPoint[];
 }) {
   const router = useRouter();
+  const isMobile = useIsMobile();
   const normalPoints = data.filter((d) => !d.isAnomaly);
   const anomalyPoints = data.filter((d) => d.isAnomaly);
 
   return (
-    <div className="feature-tile p-6 space-y-4 min-w-0">
+    <div className="feature-tile p-4 sm:p-6 space-y-4 min-w-0">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
           <span className="eyebrow-label text-[#9074ff] block">
@@ -71,9 +73,16 @@ export function AnomalyScatterChart({
         </span>
       </div>
 
-      <div className="h-[340px] w-full min-w-0">
+      <div className="h-[300px] sm:h-[340px] w-full min-w-0">
         <ResponsiveContainer width="100%" height="100%">
-          <ScatterChart margin={{ top: 14, right: 20, bottom: 16, left: 0 }}>
+          <ScatterChart
+            margin={{
+              top: 14,
+              right: isMobile ? 10 : 20,
+              bottom: 16,
+              left: isMobile ? -12 : 0,
+            }}
+          >
             <CartesianGrid strokeDasharray="3 3" stroke="#9074ff" strokeOpacity={0.2} />
             <XAxis
               type="number"
@@ -90,6 +99,7 @@ export function AnomalyScatterChart({
               name="Financial %"
               domain={[0, 100]}
               unit="%"
+              width={42}
               tick={{ fill: "#dad0ff", fontSize: 11 }}
               axisLine={{ stroke: "#9074ff" }}
             />
@@ -120,6 +130,7 @@ export function AnomalyScatterChart({
               data={normalPoints}
               fill={MIXPANEL_COLORS.accentMint}
               fillOpacity={0.85}
+              isAnimationActive={false}
               className="cursor-pointer"
               onClick={(pt: unknown) => {
                 const item = pt as Partial<ProgressAnomalyPoint>;
@@ -131,6 +142,7 @@ export function AnomalyScatterChart({
               data={anomalyPoints}
               fill={MIXPANEL_COLORS.accentOrange}
               fillOpacity={0.95}
+              isAnimationActive={false}
               className="cursor-pointer"
               onClick={(pt: unknown) => {
                 const item = pt as Partial<ProgressAnomalyPoint>;

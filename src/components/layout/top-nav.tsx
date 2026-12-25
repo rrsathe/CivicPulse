@@ -107,7 +107,7 @@ export function TopNav() {
 
       {/* Mobile Drawer */}
       {mobileOpen ? (
-        <div className="md:hidden border-t border-[#cacaca] bg-white px-4 py-3 space-y-1">
+        <div className="md:hidden border-t border-[#cacaca] bg-white px-4 py-3 space-y-1.5">
           {NAV_LINKS.map((item) => {
             const isActive =
               item.href === "/"
@@ -129,6 +129,15 @@ export function TopNav() {
               </Link>
             );
           })}
+          <div className="pt-2 border-t border-[#cacaca]/60">
+            <Link
+              href="/projects"
+              onClick={() => setMobileOpen(false)}
+              className="btn-mixpanel-primary w-full justify-center"
+            >
+              Explore Tenders
+            </Link>
+          </div>
         </div>
       ) : null}
     </header>

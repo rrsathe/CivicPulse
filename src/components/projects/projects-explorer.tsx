@@ -324,13 +324,13 @@ export function ProjectsExplorer({
           </select>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <select
               aria-label="Filter by Contractor"
               value={initialFilters.contractor}
               onChange={(e) => updateUrlParams({ contractor: e.target.value })}
-              className="text-input-mixpanel h-8 px-2.5 text-xs cursor-pointer max-w-[220px]"
+              className="text-input-mixpanel h-9 sm:h-8 px-2.5 text-xs cursor-pointer w-full sm:w-auto sm:max-w-[220px]"
             >
               <option value="All">All Contractors</option>
               {contractors.map((c) => (
@@ -344,7 +344,7 @@ export function ProjectsExplorer({
               aria-label="Filter by Fiscal Year"
               value={initialFilters.fy}
               onChange={(e) => updateUrlParams({ fy: e.target.value })}
-              className="text-input-mixpanel h-8 px-2.5 text-xs cursor-pointer"
+              className="text-input-mixpanel h-9 sm:h-8 px-2.5 text-xs cursor-pointer w-full sm:w-auto"
             >
               <option value="All">All FYs</option>
               {FISCAL_YEARS.map((fy) => (
@@ -430,7 +430,7 @@ export function ProjectsExplorer({
                   <span>Columns</span>
                 </button>
                 {showColumnMenu ? (
-                  <div className="absolute right-0 mt-1.5 w-48 rounded-[12px] border border-[#cacaca] bg-white p-2.5 shadow-lg z-20 space-y-1.5">
+                  <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-48 rounded-[12px] border border-[#cacaca] bg-white p-2.5 shadow-lg z-20 space-y-1.5">
                     {table.getAllLeafColumns().map((column) => (
                       <label
                         key={column.id}
@@ -472,12 +472,12 @@ export function ProjectsExplorer({
       </div>
 
       {/* Results Count */}
-      <div className="flex items-center justify-between text-xs text-[#797979] px-1">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs text-[#797979] px-1">
         <span>
           Showing <strong className="font-normal text-[#1f2023]">{filteredProjects.length}</strong>{" "}
           of {projects.length} public works
         </span>
-        <span>Click any project title for full audit &amp; milestone timeline</span>
+        <span className="hidden sm:inline">Click any project title for full audit &amp; milestone timeline</span>
       </div>
 
       {filteredProjects.length === 0 ? (
@@ -539,6 +539,16 @@ export function ProjectsExplorer({
         </div>
       ) : (
         <div className="card-hairline overflow-hidden">
+          <div className="md:hidden flex items-center justify-between border-b border-[#cacaca]/60 bg-[#dad0ff]/10 px-3 py-2 text-[11px] text-[#797979]">
+            <span>Swipe table horizontally →</span>
+            <button
+              type="button"
+              onClick={() => updateUrlParams({ view: "cards" })}
+              className="text-[#0000ee] underline cursor-pointer"
+            >
+              Switch to Board
+            </button>
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>

@@ -14,19 +14,26 @@ import {
 import type { WardSummary } from "@/types/domain";
 import { formatInrCompact, lakhsToCrores } from "@/lib/format";
 import { MIXPANEL_COLORS } from "@/lib/theme";
+import { useIsMobile } from "@/lib/use-media-query";
 import { MixpanelChartTooltip } from "./chart-tooltip";
 
 export function WardEquityChart({ wards }: { wards: WardSummary[] }) {
+  const isMobile = useIsMobile();
+
   const chartData = [...wards]
     .sort((a, b) => b.totalBudgetAllocated - a.totalBudgetAllocated)
     .map((w) => ({
-      name: `${w.municipality} · ${w.name}`,
+      name: isMobile
+        ? w.name.length > 16
+          ? `${w.name.slice(0, 15)}…`
+          : w.name
+        : `${w.municipality} · ${w.name}`,
       municipality: w.municipality,
       budgetCr: lakhsToCrores(w.totalBudgetAllocated),
     }));
 
   return (
-    <div className="feature-tile p-6 space-y-4 min-w-0">
+    <div className="feature-tile p-4 sm:p-6 space-y-4 min-w-0">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
           <span className="eyebrow-label text-[#9074ff] block">
@@ -53,7 +60,7 @@ export function WardEquityChart({ wards }: { wards: WardSummary[] }) {
           <BarChart
             data={chartData}
             layout="vertical"
-            margin={{ top: 6, right: 20, left: 10, bottom: 6 }}
+            margin={{ top: 6, right: isMobile ? 10 : 20, left: isMobile ? 0 : 10, bottom: 6 }}
           >
             <CartesianGrid
               strokeDasharray="3 3"
@@ -71,8 +78,8 @@ export function WardEquityChart({ wards }: { wards: WardSummary[] }) {
             <YAxis
               type="category"
               dataKey="name"
-              width={185}
-              tick={{ fill: "#ffffff", fontSize: 11 }}
+              width={isMobile ? 112 : 185}
+              tick={{ fill: "#ffffff", fontSize: isMobile ? 10 : 11 }}
               axisLine={false}
               tickLine={false}
             />
