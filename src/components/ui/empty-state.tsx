@@ -1,10 +1,12 @@
 import React from "react";
+import Link from "next/link";
 import { FilterX } from "lucide-react";
 
 interface EmptyStateProps {
   title?: string;
   description?: string;
   onReset?: () => void;
+  resetHref?: string;
   resetLabel?: string;
 }
 
@@ -12,6 +14,7 @@ export function EmptyState({
   title = "No matching records found",
   description = "Adjust or clear your active municipality, department, or search filters to view all civic records.",
   onReset,
+  resetHref,
   resetLabel = "Reset Filters",
 }: EmptyStateProps) {
   return (
@@ -29,6 +32,10 @@ export function EmptyState({
         >
           {resetLabel}
         </button>
+      ) : resetHref ? (
+        <Link href={resetHref} className="btn-mixpanel-primary mt-1">
+          {resetLabel}
+        </Link>
       ) : null}
     </div>
   );
