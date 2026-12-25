@@ -3,6 +3,11 @@
   <h1>CivicPulse</h1>
   <p><strong>PCMC &amp; PMC Public Infrastructure Projects &amp; Contractor Intelligence Dashboard</strong></p>
   <p>
+    <a href="https://rrsathe.github.io/CivicPulse/">
+      <img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-7856ff?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live Demo on GitHub Pages" />
+    </a>
+  </p>
+  <p>
     <img src="https://img.shields.io/badge/Next.js-16.5-15003f?style=flat-square&logo=nextdotjs" alt="Next.js 16" />
     <img src="https://img.shields.io/badge/TypeScript-Strict-7856ff?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript Strict" />
     <img src="https://img.shields.io/badge/Tailwind_CSS-v4-472ba0?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS v4" />
